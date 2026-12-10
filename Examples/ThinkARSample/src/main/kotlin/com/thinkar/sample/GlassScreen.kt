@@ -21,7 +21,7 @@ fun GlassScreen(glass: ConnectedGlass, state: GlassState, open: (Screen) -> Unit
     val usable = state.link.isUsable
 
     FormScreen(
-        title = "ThinkAR",
+        title = "ThinkARKit Sample",
         onBack = null,
         actions = {
             IconButton(onClick = { open(Screen.Log) }) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Log") }

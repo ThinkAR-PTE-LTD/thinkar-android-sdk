@@ -114,8 +114,9 @@ the phone's notification access unless it asks to be:
 </service>
 ```
 
-Then send the wearer to the system screen to grant it
-(`Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS`). Until they do, nothing is relayed.
+Then, while a relay is on and `GlassClient.shared.hasNotificationAccess()` is false, send the
+wearer to the system screen to grant it with `GlassClient.shared.openNotificationAccessSettings()`,
+and read it again when your screen comes back. Until they grant it, nothing is relayed.
 
 Already have a listener your users granted? Keep its class name: make it a subclass of
 `ThinkARNotificationListener`, declare it instead, and pass it as

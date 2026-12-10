@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.thinkar.kit.GlassCapability
 import com.thinkar.kit.GlassClient
 import com.thinkar.kit.GlassEyes
@@ -82,12 +83,26 @@ private fun SoundSection(settings: GlassSettings, send: (GlassSetting) -> Unit) 
     }
 }
 
+/**
+ * The relays hear nothing until the user allows notification access, which Android asks for
+ * only on its own Settings screen. So while a relay is on without it, a row sends them there.
+ * Read again each time the screen comes back, since the user may have changed it there.
+ */
 @Composable
 private fun NotificationSection(settings: GlassSettings, has: Set<GlassCapability>, send: (GlassSetting) -> Unit) {
     if (GlassCapability.NOTIFICATION_RELAY !in has) return
+    val client = GlassClient.shared
+    var hasAccess by remember { mutableStateOf(client.hasNotificationAccess()) }
+    LifecycleResumeEffect(Unit) {
+        hasAccess = client.hasNotificationAccess()
+        onPauseOrDispose {}
+    }
     Section("Notifications") {
         SwitchRow("Text messages", settings.smsRelay) { send(GlassSetting.SmsRelay(it)) }
         SwitchRow("App notifications", settings.appNotificationRelay) { send(GlassSetting.AppNotificationRelay(it)) }
+        if ((settings.smsRelay || settings.appNotificationRelay) && !hasAccess) {
+            ActionRow("Allow notification access") { client.openNotificationAccessSettings() }
+        }
     }
 }
 

@@ -44,7 +44,7 @@ fun ConnectScreen(state: GlassState, open: (Screen) -> Unit) {
     LaunchedEffect(Unit) { call.run { saved = client.storedGlasses() } }
 
     FormScreen(
-        title = "ThinkAR",
+        title = "ThinkARKit Sample",
         onBack = null,
         actions = {
             IconButton(onClick = { open(Screen.Log) }) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Log") }

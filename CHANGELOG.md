@@ -5,6 +5,24 @@ fixes, a minor release adds and deprecates (a deprecated call keeps working and 
 names the new one), and only a major release removes. Each release lists what changed for an
 app.
 
+## 2.0.2
+
+Fixes from testing 2.0.1 on the AI Ultra glasses, with no AI agent running.
+
+- `GlassClient.takePhoto()` comes about 5 seconds sooner: the glass runs the camera only once
+  told the command is done, and ThinkARKit now tells it.
+- `GlassCamera.savePhoto()` sends what the ThinkAR app sends for "take a photo". The command
+  it used fired whichever tab the glass's camera screen was on, so after a video it started
+  another video.
+- A volume change from `set(GlassSetting.Volume(...))` shows its widget at once, as brightness does, rather
+  than about 5 seconds later.
+- `GlassClient.hasNotificationAccess()` and `GlassClient.openNotificationAccessSettings()`:
+  check whether the user allowed ThinkARKit's notification listener, and open the system
+  screen where they allow it. Text and app notifications reach the glass only once they have.
+- The volume and brightness widgets close by themselves about 3 seconds after a change. The
+  glass never closes them on its own. A widget is left alone once the glass has moved to
+  another screen, or another card has gone up over it.
+
 ## 2.0.1
 
 Version 2.0.0 was published and withdrawn before anyone used it; its tag can't be reused,

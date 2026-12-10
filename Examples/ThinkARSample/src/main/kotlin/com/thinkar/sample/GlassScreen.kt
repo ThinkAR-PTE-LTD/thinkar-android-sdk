@@ -35,7 +35,11 @@ fun GlassScreen(glass: ConnectedGlass, state: GlassState, open: (Screen) -> Unit
             LinkStateLabel(state)
         }
         Section("Features") {
-            features(has).forEach { screen -> ActionRow(screen.title, enabled = usable) { open(screen) } }
+            if (glass.isSupported) {
+                features(has).forEach { screen -> ActionRow(screen.title, enabled = usable) { open(screen) } }
+            } else {
+                NoteRow("This release supports AI Ultra glasses.")
+            }
         }
         Section {
             if (state.link == GlassLinkState.IDLE || state.link == GlassLinkState.NEEDS_ATTENTION) {
@@ -47,21 +51,11 @@ fun GlassScreen(glass: ConnectedGlass, state: GlassState, open: (Screen) -> Unit
     }
 }
 
-/** Firmware update is hidden in the sample for now, on every glass. */
-private const val SHOWS_FIRMWARE_UPDATE = false
-
 /** The feature screens this glass has, by what its capabilities say. */
 private fun features(has: Set<GlassCapability>): List<Screen> = buildList {
     add(Screen.Settings)
-    if (GlassCapability.TELEPROMPTER in has) add(Screen.Teleprompter)
-    if (GlassCapability.MICROPHONE in has) add(Screen.Microphone)
-    if (GlassCapability.AI_SCREEN in has) add(Screen.AiScreen)
-    if (GlassCapability.GLASS_CONTROLS in has || GlassCapability.GLASS_GESTURES in has) add(Screen.GlassControls)
     if (GlassCapability.CANVAS in has) add(Screen.Canvas)
     if (GlassCapability.DISPLAY_IMAGE in has) add(Screen.Display)
     if (GlassCapability.PHOTO in has) add(Screen.Photo)
     if (GlassCapability.LIVE_STREAM in has) add(Screen.LiveStream)
-    if (GlassCapability.ALBUM in has) add(Screen.Album)
-    if (GlassCapability.SCREEN_CAPTURE in has) add(Screen.ScreenCapture)
-    if (SHOWS_FIRMWARE_UPDATE && GlassCapability.FIRMWARE_UPDATE in has) add(Screen.Firmware)
 }

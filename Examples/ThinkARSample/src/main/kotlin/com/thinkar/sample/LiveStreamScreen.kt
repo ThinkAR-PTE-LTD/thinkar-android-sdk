@@ -3,9 +3,6 @@ package com.thinkar.sample
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -121,16 +118,14 @@ fun LiveStreamScreen(onBack: () -> Unit) {
 }
 
 /**
- * The glass hides its Livestream app and its camera from its menu until the phone puts them
- * there. Each has its own switch: `liveStream.showOnGlassMenu` changes the menu at once, and
- * `camera.showOnGlassMenu` restarts the glass.
+ * The glass hides its Livestream app from its menu until the phone puts it there.
+ * `liveStream.showOnGlassMenu` changes the menu at once.
  */
 @Composable
 private fun GlassMenuSection() {
     val client = GlassClient.shared
-    Section("On the glass menu", footer = "The glass keeps these. Changing the camera restarts the glass; it reconnects by itself.") {
+    Section("On the glass menu", footer = "The glass keeps this.") {
         MenuSwitch("Livestream", load = { client.liveStream.isOnGlassMenu() }, save = { client.liveStream.showOnGlassMenu(it) })
-        MenuSwitch("Camera", restarts = true, load = { client.camera.isOnGlassMenu() }, save = { client.camera.showOnGlassMenu(it) })
     }
 }
 
@@ -138,7 +133,6 @@ private fun GlassMenuSection() {
 @Composable
 private fun MenuSwitch(
     title: String,
-    restarts: Boolean = false,
     load: suspend () -> Boolean,
     save: suspend (Boolean) -> Unit,
 ) {
@@ -147,7 +141,6 @@ private fun MenuSwitch(
     val call = rememberCallStatus()
     // What the glass holds; null until it has answered.
     var shown by remember { mutableStateOf<Boolean?>(null) }
-    var askToChange by remember { mutableStateOf<Boolean?>(null) }
 
     suspend fun read() = call.run { shown = load() }
 
@@ -156,9 +149,8 @@ private fun MenuSwitch(
         if (link == GlassLinkState.LINKED) read()
     }
 
-    // The glass took the change once the call returns, so it shows at once; a restart reads it
-    // again when the glass links. A failed change shows "Try again", since the glass may have
-    // restarted before it answered.
+    // The glass took the change once the call returns, so it shows at once. A failed change
+    // shows "Try again", since the glass may not have answered.
     fun change(to: Boolean) {
         scope.send(call) {
             try {
@@ -173,26 +165,11 @@ private fun MenuSwitch(
 
     val value = shown
     when {
-        value != null -> SwitchRow(title, value, enabled = !call.isRunning) { if (restarts) askToChange = it else change(it) }
+        value != null -> SwitchRow(title, value, enabled = !call.isRunning) { change(it) }
         call.isRunning -> ValueRow(title, "Reading…")
         else -> ActionRow("Try again: $title") { scope.launch { read() } }
     }
     CallErrorRow(call)
-
-    askToChange?.let { to ->
-        AlertDialog(
-            onDismissRequest = { askToChange = null },
-            title = { Text(if (to) "Put the ${title.lowercase()} on the glass menu?" else "Take the ${title.lowercase()} off the glass menu?") },
-            text = { Text("The glass restarts to change its menu.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    askToChange = null
-                    change(to)
-                }) { Text("Restart the glass") }
-            },
-            dismissButton = { TextButton(onClick = { askToChange = null }) { Text("Cancel") } },
-        )
-    }
 }
 
 private fun label(phase: GlassLiveStreamStatus.Phase): String = when (phase) {

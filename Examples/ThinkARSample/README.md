@@ -1,9 +1,8 @@
 # ThinkARSample
 
-A small Jetpack Compose app on ThinkARKit for Android's public API, one screen per feature:
-scan and connect, the glass and its settings, the teleprompter, the microphone, the AI screen,
-glass controls, the canvas, pictures, photos and the camera, live stream, the album, screen
-capture, firmware updates and the log. It uses the ThinkARKit release this folder was
+A small Jetpack Compose app on ThinkARKit for Android's public API, for the AI Ultra, one
+screen per feature: scan and connect, the glass and its settings, canvas drawing, a picture on
+the glass, photos and videos, live video and the log. It uses the ThinkARKit release this folder was
 published with, from maven.thinkar.com, the same library your app gets.
 
 ## Run it

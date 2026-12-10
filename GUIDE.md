@@ -1,10 +1,10 @@
 # ThinkARKit for Android
 
-The Android SDK for ThinkAR glasses: scan, bind and connect a glass over Bluetooth, read and
-change its settings, and use its microphone, teleprompter, navigation, contacts,
-notifications, screenshots and firmware update. ThinkARKit talks only to the glasses. It sends nothing to
-any server; anything that needs one (an AI assistant, translation, a firmware download) is
-yours to build on your own backend with the device calls.
+The Android SDK for the ThinkAR AI Ultra glasses: scan, bind and connect a glass over
+Bluetooth, read its battery, read and change its settings, draw on its display, show a
+picture there, take photos and videos, and stream live video from its camera. ThinkARKit
+talks only to the glasses. It sends nothing to any server; anything that needs one (an AI
+assistant, translation) is yours to build on your own backend with the device calls.
 
 This page is the partner guide. The full API reference is the javadoc jar published with
 each version (Android Studio shows it inline).
@@ -80,34 +80,22 @@ ThinkARKit's manifest adds what the Bluetooth link needs, merged into your app:
 `BLUETOOTH_SCAN` (with `neverForLocation`) and `BLUETOOTH_CONNECT` on Android 12 and newer;
 `BLUETOOTH`, `BLUETOOTH_ADMIN` and `ACCESS_FINE_LOCATION` on Android 11 and older only
 (`maxSdkVersion="30"`), where scanning needs location; `FOREGROUND_SERVICE`,
-`FOREGROUND_SERVICE_CONNECTED_DEVICE` and `WAKE_LOCK`. The Ultra's live video adds
+`FOREGROUND_SERVICE_CONNECTED_DEVICE` and `WAKE_LOCK`. Live video adds
 `ACCESS_NETWORK_STATE` and `INTERNET`: the phone watches its own Wi-Fi and opens a socket to the
 glasses on it. Android asks `INTERNET` for any socket, a local one too; ThinkARKit reaches no
 server. Both are granted at install.
 
-You ask for them at run time before the first scan: `BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT`
+The manifest also declares three foreground services of type `connectedDevice` (the link,
+plus two for features not public in this release, which start only when those features run),
+and a `<queries>` entry for the phone's speech recognition service, which a feature not
+public yet uses. Neither adds a permission. There is no `RECORD_AUDIO`: the launch features
+never record audio.
+
+You ask for the Bluetooth ones at run time before the first scan: `BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT`
 on Android 12 and newer, `ACCESS_FINE_LOCATION` on older versions. Without them `scan()` and
 `connect()` throw `BLUETOOTH_PERMISSION_DENIED`.
 
-Two features need more, and only if you use them.
-
-### The glass microphone (`RECORD_AUDIO`)
-
-The audio comes from the glass over Bluetooth, but it is the wearer's voice, so Android and
-Play treat it as microphone data. ThinkARKit does not declare `RECORD_AUDIO`; an app that
-calls `GlassClient.microphone()` declares it and asks for it first:
-
-```xml
-<uses-permission android:name="android.permission.RECORD_AUDIO" />
-```
-
-Without it `microphone()` fails with `GLASS_AI_AGENT_AUDIO_PERMISSION_DENIED`.
-
-The teleprompter's voice follow (`TeleprompterMode.VOICE`, Ultra) needs it too: ThinkARKit
-hears the wearer read and scrolls the glass to match. It uses the phone's speech service, on
-the glass microphone on Android 13 and later and on the phone's below that. Without the grant
-`GlassTeleprompter.events` reports `VoiceFollowFailed("mic-not-authorized")` and the script
-stays where it is.
+Showing phone notifications on the glass needs one more step, only if you use it.
 
 ### Showing phone notifications on the glass
 
@@ -137,8 +125,7 @@ bind that class again when an app update drops it.
 ## Foreground service and Google Play
 
 While a glass is connected, ThinkARKit keeps the link alive in a foreground service of type
-`connectedDevice`, with a quiet notification; a teleprompter run and a firmware update each
-hold their own while they last. On Android 13 and newer ask for `POST_NOTIFICATIONS` so the
+`connectedDevice`, with a quiet notification. On Android 13 and newer ask for `POST_NOTIFICATIONS` so the
 notification shows (the service runs either way).
 
 Play asks every app that targets Android 14 or newer to declare each foreground service type
@@ -146,9 +133,8 @@ it uses (Play Console > App content > Foreground service permissions). For
 `connectedDevice` you can use this text:
 
 > The app keeps a Bluetooth connection to the user's ThinkAR smart glasses while they wear
-> them, so that the glasses keep showing notifications, navigation and the teleprompter, and
-> the user's voice commands keep working, while the phone's screen is off or another app is
-> in front. The service starts when the user connects their glasses and stops when they
+> them, so that the glasses keep showing notifications and the app's content while the
+> phone's screen is off or another app is in front. The service starts when the user connects their glasses and stops when they
 > disconnect.
 
 Play also asks for a short video. Record it on a phone: connect the glasses in your app,
@@ -164,13 +150,10 @@ app does with the data. The data ThinkARKit handles for you:
 
 | Data | When | Where it goes |
 | --- | --- | --- |
-| Microphone audio | `microphone()` | from the glass to your app, in memory |
-| Screenshots | `captureScreen()` | what the glass shows, to your app |
-| Navigation | `navigation.show(...)`, `setSpeed`, `setGpsSignal` | the turns, distances and speed you pass (from the phone's location, if your app uses it), to the glass |
-| Contacts | `contacts.sync(...)` | the entries you pass, to the glass |
+| Photos | `takePhoto()` | from the glass camera to your app, in memory |
+| Live video | `liveStream` | from the glass camera to `GlassLiveStreamView`, over your Wi-Fi network; the network name and password you pass, to the glass, in memory only |
 | Notifications and SMS | the relays, if you declare the listener | the title and text, to the glass |
 | Glass identity | bind and connect | the glass's id, its pairing token and the user id you pass, stored on the phone in encrypted shared preferences |
-| Device logs | `downloadLogs()` | from the glass to a file in your app's storage |
 
 `clearLocalData()` deletes what ThinkARKit stored on the phone; call it when a user signs out.
 

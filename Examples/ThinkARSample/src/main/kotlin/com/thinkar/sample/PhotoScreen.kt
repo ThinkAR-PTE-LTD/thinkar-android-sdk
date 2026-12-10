@@ -13,7 +13,7 @@ import com.thinkar.kit.GlassClient
 import com.thinkar.kit.GlassLinkState
 import kotlinx.coroutines.CoroutineScope
 
-/** Take a photo with the glass camera (Ultra-class glasses), and on a glass with the camera capability, record videos and save photos on the glass. */
+/** Take a photo with the glass camera, and on a glass with the camera capability, record videos and save photos on the glass. */
 @Composable
 fun PhotoScreen(onBack: () -> Unit) {
     val client = GlassClient.shared

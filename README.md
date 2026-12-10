@@ -27,6 +27,10 @@ No account or token is needed. A published version is never changed.
 
 `Examples/ThinkARSample` is a sample app with one screen per feature, built on this release.
 
+`skills/thinkarkit-integration/` is a skill that teaches a coding agent to add ThinkARKit to an
+app, or move an app to it. Copy the folder into your agent's skills folder (for Claude Code,
+`.claude/skills/`), or point the agent at its `SKILL.md`.
+
 ## Checking the signatures
 
 Each file is GPG-signed with the key in `thinkarkit-android-signing-key.asc`. Its

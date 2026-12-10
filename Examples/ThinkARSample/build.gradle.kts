@@ -46,7 +46,7 @@ kotlin {
 
 dependencies {
     // The ThinkARKit release this sample was published with.
-    implementation("com.thinkar:thinkarkit-android:2.0.0")
+    implementation("com.thinkar:thinkarkit-android:2.0.1")
 
     implementation(platform("androidx.compose:compose-bom:2025.12.00"))
     implementation("androidx.compose.material3:material3")

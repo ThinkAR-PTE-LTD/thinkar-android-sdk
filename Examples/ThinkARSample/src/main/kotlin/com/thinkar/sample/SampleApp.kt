@@ -23,9 +23,6 @@ class SampleApp : Application() {
     /** ThinkARKit's log lines for this run, to read and share on the phone. */
     val log = LogBook()
 
-    /** One firmware update for the whole app, so leaving the screen keeps it. */
-    val firmware = FirmwareUpdater(calls)
-
     override fun onCreate() {
         super.onCreate()
         ThinkAR.configure(this, ThinkAROptions(logger = log.logger()))

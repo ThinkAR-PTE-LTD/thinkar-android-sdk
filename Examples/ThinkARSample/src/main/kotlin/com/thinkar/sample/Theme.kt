@@ -14,7 +14,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.time.Duration.Companion.milliseconds
 
 /** Every spacing, size and colour the sample sets, in one place. The rest is Material 3's own styling. */
 object Theme {
@@ -25,25 +24,10 @@ object Theme {
     }
 
     object Size {
-        val meterHeight = 12.dp
         val photoMaxHeight = 320.dp
-        val scriptMinHeight = 140.dp
 
         /** The glass camera's picture shape. */
         const val VIDEO_ASPECT = 16f / 9f
-
-        /** The smallest side of a copied photo or video in the album grid. */
-        val albumTile = 96.dp
-    }
-
-    object Count {
-        /** The wearer's gestures the controls screen lists. */
-        const val GESTURES_KEPT = 20
-    }
-
-    object Timing {
-        /** Between words when the AI screen demo types a reply out. */
-        val typingStep = 250.milliseconds
     }
 
     /** Log lines: small and fixed-width, so columns line up. */

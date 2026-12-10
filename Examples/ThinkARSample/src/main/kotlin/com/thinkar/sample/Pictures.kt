@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.nio.ByteBuffer
 
 /** A picture as large as the screens show one. */
@@ -43,7 +42,5 @@ suspend fun decodePicture(source: ImageDecoder.Source): Bitmap = withContext(Dis
 
 suspend fun decodePicture(context: Context, uri: Uri): Bitmap =
     decodePicture(ImageDecoder.createSource(context.contentResolver, uri))
-
-suspend fun decodePicture(file: File): Bitmap = decodePicture(ImageDecoder.createSource(file))
 
 suspend fun decodePicture(bytes: ByteArray): Bitmap = decodePicture(ImageDecoder.createSource(ByteBuffer.wrap(bytes)))

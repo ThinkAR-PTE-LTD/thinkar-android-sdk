@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import com.thinkar.kit.GlassCapability
 import com.thinkar.kit.GlassClient
 import com.thinkar.kit.GlassEyes
-import com.thinkar.kit.GlassScreenLighten
 import com.thinkar.kit.GlassSetting
 import com.thinkar.kit.GlassSettings
 
@@ -38,7 +37,7 @@ fun SettingsScreen(onBack: () -> Unit) {
         } else {
             val has = glass.capabilities
             DisplaySection(settings, has, send)
-            SoundSection(settings, has, send)
+            SoundSection(settings, send)
             NotificationSection(settings, has, send)
             PowerSection(settings, has, send)
             if (GlassCapability.RENAME in has) {
@@ -54,10 +53,7 @@ fun SettingsScreen(onBack: () -> Unit) {
 
 @Composable
 private fun DisplaySection(settings: GlassSettings, has: Set<GlassCapability>, send: (GlassSetting) -> Unit) {
-    Section(
-        "Display",
-        footer = "On an Ultra the glass shows the new level while it is on its AI screen, whether you opened it from this app (AI Screen, Open) or on the glass. On any other screen the level changes and nothing is shown.",
-    ) {
+    Section("Display") {
         val auto = GlassCapability.AUTO_BRIGHTNESS in has && settings.isAutoBrightness
         LevelSlider("Brightness", settings.brightness, enabled = !auto) { send(GlassSetting.Brightness(it)) }
         if (GlassCapability.AUTO_BRIGHTNESS in has) {
@@ -70,56 +66,28 @@ private fun DisplaySection(settings: GlassSettings, has: Set<GlassCapability>, s
                 settings.eyes,
             ) { send(GlassSetting.Eyes(it)) }
         }
-        if (GlassCapability.SCREEN_LIGHTEN in has) {
-            ChoiceRow(
-                "Light up on wake",
-                listOf(GlassScreenLighten.OFF to "Off", GlassScreenLighten.LOW to "Low", GlassScreenLighten.HIGH to "High"),
-                settings.screenLighten,
-            ) { send(GlassSetting.ScreenLighten(it)) }
-        }
         if (GlassCapability.SCREEN_OFF_TIMEOUT in has) {
             val current = settings.screenOffTimeoutSeconds
             ChoiceRow("Screen off after", ScreenTimeout.choices(current).map { it to ScreenTimeout.label(it) }, current) {
                 send(GlassSetting.ScreenOffTimeout(it))
             }
         }
-        if (GlassCapability.SCREEN_ON in has) {
-            SwitchRow("Screen on", settings.isScreenOn) { send(GlassSetting.ScreenOn(it)) }
-        }
     }
 }
 
 @Composable
-private fun SoundSection(settings: GlassSettings, has: Set<GlassCapability>, send: (GlassSetting) -> Unit) {
+private fun SoundSection(settings: GlassSettings, send: (GlassSetting) -> Unit) {
     Section("Sound") {
         LevelSlider("Volume", settings.volume) { send(GlassSetting.Volume(it)) }
-        val touchSounds = settings.touchSounds
-        if (GlassCapability.TOUCH_SOUNDS in has && touchSounds != null) {
-            SwitchRow("Touch sounds", touchSounds) { send(GlassSetting.TouchSounds(it)) }
-            settings.touchSoundsVolumeLevel?.let { level ->
-                StepperRow("Touch sound level $level", level, 0..GlassSettings.TOUCH_SOUNDS_MAX_LEVEL, enabled = touchSounds) {
-                    send(GlassSetting.TouchSoundsVolume(it))
-                }
-            }
-        }
     }
 }
 
 @Composable
 private fun NotificationSection(settings: GlassSettings, has: Set<GlassCapability>, send: (GlassSetting) -> Unit) {
-    val shown = listOf(GlassCapability.DO_NOT_DISTURB, GlassCapability.INCOMING_CALL_RELAY, GlassCapability.NOTIFICATION_RELAY)
-    if (shown.none { it in has }) return
+    if (GlassCapability.NOTIFICATION_RELAY !in has) return
     Section("Notifications") {
-        if (GlassCapability.DO_NOT_DISTURB in has) {
-            SwitchRow("Do not disturb", settings.doNotDisturb) { send(GlassSetting.DoNotDisturb(it)) }
-        }
-        if (GlassCapability.INCOMING_CALL_RELAY in has) {
-            SwitchRow("Incoming calls", settings.incomingCallRelay) { send(GlassSetting.IncomingCallRelay(it)) }
-        }
-        if (GlassCapability.NOTIFICATION_RELAY in has) {
-            SwitchRow("Text messages", settings.smsRelay) { send(GlassSetting.SmsRelay(it)) }
-            SwitchRow("App notifications", settings.appNotificationRelay) { send(GlassSetting.AppNotificationRelay(it)) }
-        }
+        SwitchRow("Text messages", settings.smsRelay) { send(GlassSetting.SmsRelay(it)) }
+        SwitchRow("App notifications", settings.appNotificationRelay) { send(GlassSetting.AppNotificationRelay(it)) }
     }
 }
 
@@ -129,8 +97,6 @@ private class PowerSwitch(val capability: GlassCapability, val title: String, va
 @Composable
 private fun PowerSection(settings: GlassSettings, has: Set<GlassCapability>, send: (GlassSetting) -> Unit) {
     val switches = listOf(
-        PowerSwitch(GlassCapability.SMART_POWER_SAVING, "Smart power saving", settings.smartPowerSaving) { GlassSetting.SmartPowerSaving(it) },
-        PowerSwitch(GlassCapability.LOW_BATTERY_MODE, "Low battery mode", settings.lowBatteryMode) { GlassSetting.LowBatteryMode(it) },
         PowerSwitch(GlassCapability.RAISE_TO_WAKE, "Raise to wake", settings.raiseToWake) { GlassSetting.RaiseToWake(it) },
         PowerSwitch(GlassCapability.HEAD_DOWN_SLEEP, "Sleep when looking down", settings.headDownSleep) { GlassSetting.HeadDownSleep(it) },
         PowerSwitch(GlassCapability.BRIGHTEN_ON_WEAR, "Brighten when worn", settings.brightenOnWear) { GlassSetting.BrightenOnWear(it) },

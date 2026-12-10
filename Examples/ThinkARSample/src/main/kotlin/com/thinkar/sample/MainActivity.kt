@@ -16,17 +16,10 @@ import com.thinkar.kit.GlassClient
 /** Every screen, by its route. */
 enum class Screen(val title: String) {
     Settings("Settings"),
-    Teleprompter("Teleprompter"),
-    Microphone("Microphone"),
-    AiScreen("AI screen"),
-    GlassControls("Glass controls"),
     Canvas("Canvas"),
     Display("Picture on glass"),
     Photo("Photo"),
     LiveStream("Live stream"),
-    Album("Album"),
-    ScreenCapture("Screen capture"),
-    Firmware("Firmware update"),
     Log("Log"),
 }
 
@@ -50,17 +43,10 @@ private fun SampleNavigation(app: SampleApp) {
         composable(ROOT) { Root(nav) }
         composable(Screen.Log.name) { LogScreen(app.log, back) }
         composable(Screen.Settings.name) { SettingsScreen(back) }
-        composable(Screen.Teleprompter.name) { TeleprompterScreen(back) }
-        composable(Screen.Microphone.name) { MicrophoneScreen(back) }
-        composable(Screen.AiScreen.name) { AiScreenScreen(back) }
-        composable(Screen.GlassControls.name) { GlassControlsScreen(back) }
         composable(Screen.Canvas.name) { CanvasScreen(back) }
         composable(Screen.Display.name) { DisplayScreen(back) }
         composable(Screen.Photo.name) { PhotoScreen(back) }
         composable(Screen.LiveStream.name) { LiveStreamScreen(back) }
-        composable(Screen.Album.name) { AlbumScreen(back) }
-        composable(Screen.ScreenCapture.name) { ScreenCaptureScreen(back) }
-        composable(Screen.Firmware.name) { FirmwareScreen(app.firmware, back) }
     }
 }
 

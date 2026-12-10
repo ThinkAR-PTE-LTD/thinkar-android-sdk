@@ -3,8 +3,6 @@
      The sample adds only what its features need beyond that (GUIDE.md in this repository). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- The glass microphone: the wearer's voice, so Android treats it as microphone data. -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Shows ThinkARKit's quiet "connected" notification on Android 13 and newer. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -15,8 +13,8 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <!-- Compose redraws for these itself. Without them a rotation rebuilds the activity,
-             which drops every screen's state and cancels work a screen started, like an album
-             copy halfway through. -->
+             which drops every screen's state and cancels work a screen started, like a live
+             stream. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
@@ -28,7 +26,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Hands the log, and copied album files, to other apps. -->
+        <!-- Hands the log to other apps. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

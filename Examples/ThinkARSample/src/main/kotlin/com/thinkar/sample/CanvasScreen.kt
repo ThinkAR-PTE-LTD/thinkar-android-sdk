@@ -23,39 +23,35 @@ fun CanvasScreen(onBack: () -> Unit) {
     FormScreen("Canvas", onBack) {
         Section(
             "Canvas",
-            footer = "The display becomes a ${GlassCanvas.WIDTH} × ${GlassCanvas.HEIGHT} surface, origin top left. An Ultra needs its canvas firmware; without it, Start fails.",
+            footer = "The display becomes a ${GlassCanvas.WIDTH} × ${GlassCanvas.HEIGHT} surface, origin top left. The glass needs its canvas firmware; without it, Start fails.",
         ) {
             ActionRow("Start canvas", enabled = idle) { send { canvas.enter() } }
             ActionRow("Stop canvas", enabled = idle) { send { canvas.exit() } }
             ActionRow("Clear", enabled = idle) { send { canvas.clear() } }
         }
 
-        Section("Text", footer = "Size is for V1. The Ultra always draws 24-pixel text.") {
+        Section("Text", footer = "The glass draws 24-pixel text.") {
             var value by remember { mutableStateOf("Hello from the phone") }
             var x by remember { mutableIntStateOf(40) }
             var y by remember { mutableIntStateOf(40) }
-            var size by remember { mutableIntStateOf(4) }
             TextRow("Text", value, { value = it })
             NumberRow("X", x, width) { x = it }
             NumberRow("Y", y, height) { y = it }
-            StepperRow("Size: $size", size, 1..8) { size = it }
-            ActionRow("Draw text", enabled = idle) { send { canvas.drawText(value, x, y, size = size) } }
+            ActionRow("Draw text", enabled = idle) { send { canvas.drawText(value, x, y) } }
         }
 
-        Section("Box", footer = "Filled works on V1 only; the Ultra draws an outline.") {
+        Section("Box", footer = "The glass draws an outline.") {
             var x by remember { mutableIntStateOf(40) }
             var y by remember { mutableIntStateOf(120) }
             var boxWidth by remember { mutableIntStateOf(280) }
             var boxHeight by remember { mutableIntStateOf(160) }
             var lineWidth by remember { mutableIntStateOf(2) }
-            var filled by remember { mutableStateOf(false) }
             NumberRow("X", x, width) { x = it }
             NumberRow("Y", y, height) { y = it }
             NumberRow("Width", boxWidth, 1..GlassCanvas.WIDTH) { boxWidth = it }
             NumberRow("Height", boxHeight, 1..GlassCanvas.HEIGHT) { boxHeight = it }
             StepperRow("Line width: $lineWidth", lineWidth, 1..10) { lineWidth = it }
-            SwitchRow("Filled", filled) { filled = it }
-            ActionRow("Draw box", enabled = idle) { send { canvas.drawBox(x, y, boxWidth, boxHeight, lineWidth, filled) } }
+            ActionRow("Draw box", enabled = idle) { send { canvas.drawBox(x, y, boxWidth, boxHeight, lineWidth) } }
         }
 
         Section("Line") {

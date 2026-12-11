@@ -9,12 +9,17 @@ import androidx.compose.runtime.setValue
 import com.thinkar.kit.GlassLinkState
 import kotlinx.coroutines.launch
 
-/** One menu switch: read when the glass links, and shown as the glass last said, or as written once it took the change. */
+/**
+ * One menu switch: read when the glass links, and shown as the glass last said, or as written once
+ * it took the change. [onShownChange] is told what it shows each time that changes: null while
+ * unknown.
+ */
 @Composable
 fun MenuSwitch(
     title: String,
     load: suspend () -> Boolean,
     save: suspend (Boolean) -> Unit,
+    onShownChange: (Boolean?) -> Unit = {},
 ) {
     val link = glassState().link
     val scope = rememberCallScope()
@@ -42,6 +47,8 @@ fun MenuSwitch(
             }
         }
     }
+
+    LaunchedEffect(shown) { onShownChange(shown) }
 
     val value = shown
     when {

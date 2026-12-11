@@ -5,6 +5,20 @@ fixes, a minor release adds and deprecates (a deprecated call keeps working and 
 names the new one), and only a major release removes. Each release lists what changed for an
 app.
 
+## 2.0.5
+
+Fixes from QA of the 2.0.4 sample apps. One error code is added; nothing is changed or removed,
+so an app on 2.0.4 updates with no code changes.
+
+- "Save a photo" on the AI Ultra now checks the glass's Camera app switch first. With the
+  Camera app off the glass menu (the factory setting), the glass does not take a photo for
+  this call: it opens Photo translation instead. `camera.savePhoto()` now sends nothing in that
+  case and throws the new `GLASS_CAMERA_NOT_ON_MENU` error; turn the switch on with
+  `camera.showOnGlassMenu(true)` (the glass restarts). Starting a video is not affected.
+- While connected, the session tells the glass whether the phone is online, once a connect
+  finishes and again when that changes. When the phone is offline the glass shows its
+  no-network screen.
+
 ## 2.0.4
 
 Fixes from QA of the sample apps. Nothing is added, changed or removed in the public API, so an

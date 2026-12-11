@@ -55,6 +55,8 @@ private fun CameraSections(scope: CoroutineScope) {
     val call = rememberCallStatus()
     // What the glass holds; null until it has answered.
     var videoLength by remember { mutableStateOf<Int?>(null) }
+    // What the Camera menu switch below shows; null until the glass has answered.
+    var cameraOnMenu by remember { mutableStateOf<Boolean?>(null) }
 
     // Read again each time the glass links, as after a restart.
     LaunchedEffect(link) {
@@ -80,11 +82,20 @@ private fun CameraSections(scope: CoroutineScope) {
             }
         }
         ActionRow("Start video", enabled = !call.isRunning) { scope.send(call) { camera.startVideo() } }
-        ActionRow("Save a photo on the glass", enabled = !call.isRunning) { scope.send(call) { camera.savePhoto() } }
+        // With the Camera app off the menu, the glass would open Photo Translation instead.
+        ActionRow("Save a photo on the glass", enabled = !call.isRunning && cameraOnMenu != false) {
+            scope.send(call) { camera.savePhoto() }
+        }
+        if (cameraOnMenu == false) NoteRow("Turn on \"Camera on the glass menu\" to save photos on the glass.")
     }
     CallErrorRow(call)
     Section(footer = "The wearer takes photos and videos from the glass's Camera app. The glass restarts when this changes.") {
-        MenuSwitch("Camera on the glass menu", load = { camera.isOnGlassMenu() }, save = { camera.showOnGlassMenu(it) })
+        MenuSwitch(
+            "Camera on the glass menu",
+            load = { camera.isOnGlassMenu() },
+            save = { camera.showOnGlassMenu(it) },
+            onShownChange = { cameraOnMenu = it },
+        )
     }
 }
 

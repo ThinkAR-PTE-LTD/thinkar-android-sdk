@@ -83,7 +83,9 @@ ThinkARKit's manifest adds what the Bluetooth link needs, merged into your app:
 `FOREGROUND_SERVICE_CONNECTED_DEVICE` and `WAKE_LOCK`. Live video and the album add
 `ACCESS_NETWORK_STATE` and `INTERNET`: the phone watches its own Wi-Fi and opens a socket to the
 glasses on it. Android asks `INTERNET` for any socket, a local one too; ThinkARKit reaches no
-server. Both are granted at install.
+server. Both are granted at install. While connected, ThinkARKit tells the glass whether the
+phone is online (read with `ACCESS_NETWORK_STATE`); when it is offline the glass shows its
+no-network screen.
 
 The manifest also declares three foreground services of type `connectedDevice` (the link,
 plus two for features not public in this release, which start only when those features run),

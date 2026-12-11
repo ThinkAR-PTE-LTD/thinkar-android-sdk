@@ -32,7 +32,10 @@ fun LiveStreamScreen(onBack: () -> Unit) {
     val live = GlassClient.shared.liveStream
     val status by live.status.collectAsStateWithLifecycle()
     val scope = rememberCallScope()
+    // Start, stop and the glass-start switch.
     val call = rememberCallStatus()
+    // Show on the glass: its own status, so a stream or switch call never blocks it.
+    val showing = rememberCallStatus()
     var networkName by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var line by remember { mutableStateOf("") }
@@ -77,7 +80,9 @@ fun LiveStreamScreen(onBack: () -> Unit) {
             canJoin?.let { NoteRow("The glass can join $it.", Theme.good) }
             CallErrorRow(check)
         }
-        Section {
+        Section(
+            footer = "The glass shows the stream only on its Livestream page. To have it show there, turn on \"Wearer can start from the glass\" and start from the glass.",
+        ) {
             AndroidView(
                 factory = ::GlassLiveStreamView,
                 modifier = Modifier
@@ -105,11 +110,13 @@ fun LiveStreamScreen(onBack: () -> Unit) {
             }
         }
         if (status.phase == GlassLiveStreamStatus.Phase.STREAMING) StreamOutSection(live)
-        Section(footer = "The glass shows text only while it streams.") {
+        Section(footer = "The glass shows text only while it streams, on its Livestream page.") {
             TextRow("A line for the glass", line, { line = it })
-            ActionRow("Show on the glass", enabled = idle && line.isNotEmpty() && status.phase == GlassLiveStreamStatus.Phase.STREAMING) {
-                scope.send(call) { live.show(line) }
+            val streaming = status.phase == GlassLiveStreamStatus.Phase.STREAMING
+            ActionRow("Show on the glass", enabled = !showing.isRunning && line.isNotEmpty() && streaming) {
+                scope.send(showing) { live.show(line) }
             }
+            CallErrorRow(showing)
         }
         Section(
             footer = "Then the wearer opens Livestream on the glass, and it joins this network. Livestream must be on the glass menu (below). A stream keeps running when you leave this screen.",

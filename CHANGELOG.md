@@ -5,6 +5,17 @@ fixes, a minor release adds and deprecates (a deprecated call keeps working and 
 names the new one), and only a major release removes. Each release lists what changed for an
 app.
 
+## 2.0.4
+
+Fixes from QA of the sample apps. Nothing is added, changed or removed in the public API, so an
+app on 2.0.3 updates with no code changes.
+
+- "Save a photo" no longer opens the glass's Photo translation window. The glass sends the
+  saved photo to the phone, and photo translation took it as its own and showed "Couldn't
+  translate this photo". A photo that arrives while a save is in progress now goes to no one.
+- Docs: the live stream docs say that the glass shows a stream, and text sent with `show`,
+  only on its Livestream page, which the wearer opens on the glass.
+
 ## 2.0.3
 
 New calls for partner apps: photo translation, the glass album and the Camera menu switch, and

@@ -26,6 +26,8 @@ fun SettingsScreen(onBack: () -> Unit) {
     val scope = rememberCallScope()
     val call = rememberCallStatus()
     var newName by remember { mutableStateOf("") }
+    // The name the last rename gave the glass, shown once it succeeds.
+    var renamedTo by remember { mutableStateOf<String?>(null) }
     val send: (GlassSetting) -> Unit = { setting -> scope.send(call) { client.set(setting) } }
 
     LaunchedEffect(Unit) { call.run { client.refresh() } }
@@ -44,7 +46,16 @@ fun SettingsScreen(onBack: () -> Unit) {
             if (GlassCapability.RENAME in has) {
                 Section("Name") {
                     TextRow(glass.name, newName, { newName = it })
-                    ActionRow("Rename glasses", enabled = newName.isNotBlank()) { send(GlassSetting.Name(newName.trim())) }
+                    ActionRow("Rename glasses", enabled = newName.isNotBlank()) {
+                        val name = newName.trim()
+                        renamedTo = null
+                        scope.send(call) {
+                            client.set(GlassSetting.Name(name))
+                            newName = ""
+                            renamedTo = name
+                        }
+                    }
+                    renamedTo?.let { NoteRow("Renamed to $it.", Theme.good) }
                 }
             }
         }
@@ -72,6 +83,7 @@ private fun DisplaySection(settings: GlassSettings, has: Set<GlassCapability>, s
             ChoiceRow("Screen off after", ScreenTimeout.choices(current).map { it to ScreenTimeout.label(it) }, current) {
                 send(GlassSetting.ScreenOffTimeout(it))
             }
+            NoteRow("A dark screen wakes with raise to wake, a tap on the glass, or the power button. A change from the phone doesn't wake it.")
         }
     }
 }
@@ -111,19 +123,30 @@ private fun NotificationSection(settings: GlassSettings, has: Set<GlassCapabilit
 }
 
 /** One on/off setting, named by the capability that shows it. */
-private class PowerSwitch(val capability: GlassCapability, val title: String, val isOn: Boolean, val change: (Boolean) -> GlassSetting)
+private class PowerSwitch(
+    val capability: GlassCapability,
+    val title: String,
+    val isOn: Boolean,
+    val detail: String? = null,
+    val change: (Boolean) -> GlassSetting,
+)
 
 @Composable
 private fun PowerSection(settings: GlassSettings, has: Set<GlassCapability>, send: (GlassSetting) -> Unit) {
     val switches = listOf(
         PowerSwitch(GlassCapability.RAISE_TO_WAKE, "Raise to wake", settings.raiseToWake) { GlassSetting.RaiseToWake(it) },
         PowerSwitch(GlassCapability.HEAD_DOWN_SLEEP, "Sleep when looking down", settings.headDownSleep) { GlassSetting.HeadDownSleep(it) },
-        PowerSwitch(GlassCapability.BRIGHTEN_ON_WEAR, "Brighten when worn", settings.brightenOnWear) { GlassSetting.BrightenOnWear(it) },
+        PowerSwitch(
+            GlassCapability.BRIGHTEN_ON_WEAR,
+            "Screen on when worn",
+            settings.brightenOnWear,
+            detail = "Turns the display on when you put the glasses on, and off when you take them off. When this is off, the display stays on until the screen-off time.",
+        ) { GlassSetting.BrightenOnWear(it) },
         PowerSwitch(GlassCapability.SMART_PLAY, "Pause audio when taken off", settings.smartPlay) { GlassSetting.SmartPlay(it) },
     ).filter { it.capability in has }
     if (switches.isEmpty()) return
     Section("Power and wear") {
-        switches.forEach { row -> SwitchRow(row.title, row.isOn) { send(row.change(it)) } }
+        switches.forEach { row -> SwitchRow(row.title, row.isOn, detail = row.detail) { send(row.change(it)) } }
     }
 }
 

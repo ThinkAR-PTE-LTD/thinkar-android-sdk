@@ -20,6 +20,7 @@ enum class Screen(val title: String) {
     Display("Picture on glass"),
     Photo("Photo"),
     LiveStream("Live stream"),
+    PhotoTranslation("Photo translation"),
     Log("Log"),
 }
 
@@ -47,6 +48,7 @@ private fun SampleNavigation(app: SampleApp) {
         composable(Screen.Display.name) { DisplayScreen(back) }
         composable(Screen.Photo.name) { PhotoScreen(back) }
         composable(Screen.LiveStream.name) { LiveStreamScreen(back) }
+        composable(Screen.PhotoTranslation.name) { PhotoTranslationScreen(back) }
     }
 }
 

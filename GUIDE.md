@@ -80,7 +80,7 @@ ThinkARKit's manifest adds what the Bluetooth link needs, merged into your app:
 `BLUETOOTH_SCAN` (with `neverForLocation`) and `BLUETOOTH_CONNECT` on Android 12 and newer;
 `BLUETOOTH`, `BLUETOOTH_ADMIN` and `ACCESS_FINE_LOCATION` on Android 11 and older only
 (`maxSdkVersion="30"`), where scanning needs location; `FOREGROUND_SERVICE`,
-`FOREGROUND_SERVICE_CONNECTED_DEVICE` and `WAKE_LOCK`. Live video adds
+`FOREGROUND_SERVICE_CONNECTED_DEVICE` and `WAKE_LOCK`. Live video and the album add
 `ACCESS_NETWORK_STATE` and `INTERNET`: the phone watches its own Wi-Fi and opens a socket to the
 glasses on it. Android asks `INTERNET` for any socket, a local one too; ThinkARKit reaches no
 server. Both are granted at install.
@@ -88,8 +88,9 @@ server. Both are granted at install.
 The manifest also declares three foreground services of type `connectedDevice` (the link,
 plus two for features not public in this release, which start only when those features run),
 and a `<queries>` entry for the phone's speech recognition service, which a feature not
-public yet uses. Neither adds a permission. There is no `RECORD_AUDIO`: the launch features
-never record audio.
+public yet uses. Neither adds a permission. There is no `RECORD_AUDIO` in the library's
+manifest. Only the live stream's `audio` needs it: an app that reads it declares
+`RECORD_AUDIO` and asks for it at run time, since the sound is the wearer's voice.
 
 You ask for the Bluetooth ones at run time before the first scan: `BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT`
 on Android 12 and newer, `ACCESS_FINE_LOCATION` on older versions. Without them `scan()` and
@@ -152,7 +153,10 @@ app does with the data. The data ThinkARKit handles for you:
 | Data | When | Where it goes |
 | --- | --- | --- |
 | Photos | `takePhoto()` | from the glass camera to your app, in memory |
+| Photos and videos the glass saved | `album` | from the glass to the folder your app names, over your Wi-Fi network; the glass deletes its copies as it sends them; the network name and password you pass, to the glass, in memory only |
 | Live video | `liveStream` | from the glass camera to `GlassLiveStreamView`, over your Wi-Fi network; the network name and password you pass, to the glass, in memory only |
+| Live video and sound for your app | `liveStream.frames`, `liveStream.audio` | the stream's H.264 video and the wearer's voice as PCM, to your app, in memory; what your app sends to its own server is yours to declare |
+| Photos to translate | `photoTranslation` | from the glass camera to your app, in memory; what your app sends to its own translation server is yours to declare |
 | Notifications and SMS | the relays, if you declare the listener | the title and text, to the glass |
 | Glass identity | bind and connect | the glass's id, its pairing token and the user id you pass, stored on the phone in encrypted shared preferences |
 

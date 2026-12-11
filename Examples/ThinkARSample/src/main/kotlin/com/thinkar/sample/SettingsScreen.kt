@@ -98,8 +98,12 @@ private fun NotificationSection(settings: GlassSettings, has: Set<GlassCapabilit
         onPauseOrDispose {}
     }
     Section("Notifications") {
-        SwitchRow("Text messages", settings.smsRelay) { send(GlassSetting.SmsRelay(it)) }
-        SwitchRow("App notifications", settings.appNotificationRelay) { send(GlassSetting.AppNotificationRelay(it)) }
+        SwitchRow("SMS notifications", settings.smsRelay, detail = "Mirror text messages to the glasses") {
+            send(GlassSetting.SmsRelay(it))
+        }
+        SwitchRow("App notifications", settings.appNotificationRelay, detail = "Show app alerts from your phone on the glasses") {
+            send(GlassSetting.AppNotificationRelay(it))
+        }
         if ((settings.smsRelay || settings.appNotificationRelay) && !hasAccess) {
             ActionRow("Allow notification access") { client.openNotificationAccessSettings() }
         }

@@ -5,6 +5,35 @@ fixes, a minor release adds and deprecates (a deprecated call keeps working and 
 names the new one), and only a major release removes. Each release lists what changed for an
 app.
 
+## 2.0.3
+
+New calls for partner apps: photo translation, the glass album and the Camera menu switch, and
+the live stream's video and sound. Nothing is changed or removed, so an app on 2.0.2 updates
+with no code changes.
+
+- Photo translation is public: `GlassClient.photoTranslation`, checked with
+  `GlassCapability.PHOTO_TRANSLATION`. The wearer takes a photo in the glass's Photo
+  Translation window; `events` hands the app each photo (`PhotoReceived`, with its shot id,
+  JPEG and size) and says when the window opens and closes. The app translates the photo with
+  its own server and answers with `send(lines, shotId)`, up to 20 `GlassTranslatedLine`s.
+  `setStatusTexts(texts)` sets the pending and failed lines the glass shows by itself; they are
+  English until set.
+- The glass album is public: `GlassClient.album`, checked with `GlassCapability.ALBUM`.
+  `counts()` and `countUpdates` say how many photos and videos the glass saved (with
+  `camera.savePhoto()` and `startVideo()`, or by the wearer). `copyToPhone(directory, network,
+  onCopied, progress)` copies them to the phone over Wi-Fi and returns a
+  `GlassAlbumCopyResult`; the glass deletes each file once it has sent it. Cancel the coroutine
+  to stop: it returns what was copied so far.
+- `camera.isOnGlassMenu()` and `camera.showOnGlassMenu(shown)` are public: they show or hide the
+  glass's Camera app. Changing it restarts the glass.
+- The live stream hands the app its video and sound, to send on to the app's own server:
+  `liveStream.frames` is each H.264 frame as the glass sends it (`GlassLiveStreamFrame`:
+  Annex-B `data`, `timestamp`, `isKeyframe`), and `liveStream.audio` is the glass's sound as
+  16 kHz mono 16-bit PCM (`GlassLiveStreamAudio`). Both flow only while a stream runs, and a
+  collector that falls behind loses the oldest. `audio` needs the app's `RECORD_AUDIO` grant,
+  which the app declares and asks for itself; the library's manifest still does not add it.
+  ThinkARKit itself still sends nothing to any server.
+
 ## 2.0.2
 
 Fixes from testing 2.0.1 on the AI Ultra glasses, with no AI agent running.

@@ -6,6 +6,9 @@
     <!-- Shows ThinkARKit's quiet "connected" notification on Android 13 and newer. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- The live stream's audio is the wearer's voice: liveStream.audio needs this grant. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <application
         android:name=".SampleApp"
         android:label="@string/app_name"

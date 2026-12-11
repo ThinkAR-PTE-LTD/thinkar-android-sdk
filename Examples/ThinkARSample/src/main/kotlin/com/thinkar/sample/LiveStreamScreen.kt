@@ -1,10 +1,12 @@
 package com.thinkar.sample
 
+import android.Manifest
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -14,12 +16,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thinkar.kit.GlassClient
-import com.thinkar.kit.GlassLinkState
+import com.thinkar.kit.GlassLiveStream
+import com.thinkar.kit.GlassLiveStreamAudio
 import com.thinkar.kit.GlassLiveStreamStatus
 import com.thinkar.kit.GlassLiveStreamView
 import com.thinkar.kit.GlassWifiNetwork
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.time.Duration
-import kotlinx.coroutines.launch
+import kotlin.time.TimeSource
 
 /** Live video from the glass camera over Wi-Fi. The network is kept in memory only, as a partner's app would decide per user. */
 @Composable
@@ -99,6 +104,7 @@ fun LiveStreamScreen(onBack: () -> Unit) {
                 ValueRow("Last stream", "${minutesSeconds(last.streamed)}, ended by ${last.endedBy.name.lowercase()}")
             }
         }
+        if (status.phase == GlassLiveStreamStatus.Phase.STREAMING) StreamOutSection(live)
         Section(footer = "The glass shows text only while it streams.") {
             TextRow("A line for the glass", line, { line = it })
             ActionRow("Show on the glass", enabled = idle && line.isNotEmpty() && status.phase == GlassLiveStreamStatus.Phase.STREAMING) {
@@ -118,6 +124,70 @@ fun LiveStreamScreen(onBack: () -> Unit) {
 }
 
 /**
+ * What the app gets from `liveStream.frames` and `liveStream.audio`: H.264 frames and PCM audio,
+ * ready to send on to your own server. Shown only while the glass streams, so each stream starts
+ * its readout afresh.
+ */
+@Composable
+private fun StreamOutSection(live: GlassLiveStream) {
+    var framesPerSecond by remember { mutableIntStateOf(0) }
+    var kilobitsPerSecond by remember { mutableIntStateOf(0) }
+    var readsAudio by remember { mutableStateOf(false) }
+    var audioLevel by remember { mutableIntStateOf(0) }
+    val audio = rememberCallStatus()
+    // The audio is the wearer's voice: ThinkARKit needs the microphone grant first.
+    val askForMicrophone = rememberPermissionGate(listOf(Manifest.permission.RECORD_AUDIO))
+
+    LaunchedEffect(live) {
+        var started = TimeSource.Monotonic.markNow()
+        var frames = 0
+        var bytes = 0L
+        live.frames.collect { frame ->
+            // Send frames and audio to your own server here: an RTMP or WebRTC library takes
+            // H.264 like this as it is. Start a new connection at a keyframe (frame.isKeyframe).
+            frames += 1
+            bytes += frame.data.size
+            val seconds = started.elapsedNow().inWholeMilliseconds / 1000.0
+            if (seconds < 1) return@collect
+            framesPerSecond = (frames / seconds).roundToInt()
+            kilobitsPerSecond = (bytes * 8 / 1000 / seconds).toInt()
+            started = TimeSource.Monotonic.markNow()
+            frames = 0
+            bytes = 0
+        }
+    }
+    LaunchedEffect(readsAudio) {
+        if (readsAudio) audio.run { live.audio.collect { audioLevel = peakPercent(it.pcm) } }
+    }
+
+    Section("For your server", footer = "What your app gets to send on. ThinkARKit sends nothing anywhere itself.") {
+        ValueRow("Frames a second", "$framesPerSecond")
+        ValueRow("Video", "H.264, $kilobitsPerSecond kbit/s")
+        SwitchRow("Read the audio", readsAudio) { read ->
+            if (read) askForMicrophone { granted -> readsAudio = granted } else readsAudio = false
+        }
+        if (readsAudio) {
+            ValueRow(
+                "Audio",
+                "${GlassLiveStreamAudio.SAMPLE_RATE} Hz, ${GlassLiveStreamAudio.CHANNEL_COUNT} channel, 16-bit",
+            )
+            ValueRow("Audio level", "$audioLevel%")
+        }
+        CallErrorRow(audio)
+    }
+}
+
+/** The loudest sample in a chunk of signed 16-bit little-endian PCM, as a percentage. */
+private fun peakPercent(pcm: ByteArray): Int {
+    var peak = 0
+    for (index in 0 until pcm.size - 1 step 2) {
+        val sample = (pcm[index].toInt() and 0xFF) or (pcm[index + 1].toInt() shl 8)
+        peak = maxOf(peak, abs(sample.toShort().toInt()))
+    }
+    return minOf(100, peak * 100 / Short.MAX_VALUE)
+}
+
+/**
  * The glass hides its Livestream app from its menu until the phone puts it there.
  * `liveStream.showOnGlassMenu` changes the menu at once.
  */
@@ -127,49 +197,6 @@ private fun GlassMenuSection() {
     Section("On the glass menu", footer = "The glass keeps this.") {
         MenuSwitch("Livestream", load = { client.liveStream.isOnGlassMenu() }, save = { client.liveStream.showOnGlassMenu(it) })
     }
-}
-
-/** One menu switch: read when the glass links, and shown as the glass last said, or as written once it took the change. */
-@Composable
-private fun MenuSwitch(
-    title: String,
-    load: suspend () -> Boolean,
-    save: suspend (Boolean) -> Unit,
-) {
-    val link = glassState().link
-    val scope = rememberCallScope()
-    val call = rememberCallStatus()
-    // What the glass holds; null until it has answered.
-    var shown by remember { mutableStateOf<Boolean?>(null) }
-
-    suspend fun read() = call.run { shown = load() }
-
-    // Read again each time the glass links, as after a restart.
-    LaunchedEffect(link) {
-        if (link == GlassLinkState.LINKED) read()
-    }
-
-    // The glass took the change once the call returns, so it shows at once. A failed change
-    // shows "Try again", since the glass may not have answered.
-    fun change(to: Boolean) {
-        scope.send(call) {
-            try {
-                save(to)
-                shown = to
-            } catch (error: Exception) {
-                shown = null
-                throw error
-            }
-        }
-    }
-
-    val value = shown
-    when {
-        value != null -> SwitchRow(title, value, enabled = !call.isRunning) { change(it) }
-        call.isRunning -> ValueRow(title, "Reading…")
-        else -> ActionRow("Try again: $title") { scope.launch { read() } }
-    }
-    CallErrorRow(call)
 }
 
 private fun label(phase: GlassLiveStreamStatus.Phase): String = when (phase) {

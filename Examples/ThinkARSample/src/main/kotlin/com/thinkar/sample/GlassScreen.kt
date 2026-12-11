@@ -58,4 +58,5 @@ private fun features(has: Set<GlassCapability>): List<Screen> = buildList {
     if (GlassCapability.DISPLAY_IMAGE in has) add(Screen.Display)
     if (GlassCapability.PHOTO in has) add(Screen.Photo)
     if (GlassCapability.LIVE_STREAM in has) add(Screen.LiveStream)
+    if (GlassCapability.PHOTO_TRANSLATION in has) add(Screen.PhotoTranslation)
 }
